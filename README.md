@@ -41,8 +41,8 @@ Ensure you have the following installed:
 1. **Clone the Repository**
 
    ```bash 
-   git clone https://github.com/HR-04/Hotel-Booking.git
-   cd Hotel-Booking
+   git clone https://github.com/michalfrackowiak/hotel-rag.git
+   cd hotel-rag
    ```
 2. **Create a Virtual Environment** (Recommended)
    
