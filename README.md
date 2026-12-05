@@ -212,6 +212,48 @@ hotel-rag/
 
 ---
 
+## 🗺️ Project Map
+
+Module dependency graph extracted with [Graphify](https://graphify.com) (static AST analysis, 42 nodes / 71 edges):
+
+```mermaid
+graph LR
+    UI["frontend/main.py<br/>Streamlit UI"] -->|"HTTP /api/*"| API["backend/main.py<br/>FastAPI app"]
+
+    API --> AN["backend/analytics.py<br/>📊 /api/analytics"]
+    API --> RAG["backend/rag.py<br/>💬 /api/ask · FAISS · QA chain"]
+    API --> GEN["backend/data_gen.py<br/>🛠️ /api/generate-data<br/>DB config · LISTEN/NOTIFY"]
+    API --> HL["backend/health.py<br/>❤️ /api/health"]
+
+    AN -->|engine| GEN
+    RAG -->|engine| GEN
+    HL -->|engine| GEN
+    HL -->|vector store, QA chain| RAG
+    GEN -.->|refresh insights on<br/>new_data notification| RAG
+
+    style UI fill:#eff6ff,stroke:#93c5fd,color:#1d4ed8
+    style API fill:#fff7ed,stroke:#fdba74,color:#c2410c
+    style AN fill:#fff7ed,stroke:#fdba74,color:#c2410c
+    style RAG fill:#fff7ed,stroke:#fdba74,color:#c2410c
+    style GEN fill:#fff7ed,stroke:#fdba74,color:#c2410c
+    style HL fill:#fff7ed,stroke:#fdba74,color:#c2410c
+```
+
+**Call-graph highlights** (from the extracted graph):
+
+- **Architectural hubs** — `update_insights()` (6 edges), `listen_to_notifications()` (5), `startup_event()` (5), `generate_new_data()` (4), `generate_analytics()` (4).
+- **Startup wiring** — `startup_event()` in `backend/main.py` triggers both the insight/FAISS rebuild (`update_insights()`) and the PostgreSQL notification listener.
+- **No circular imports** detected at the file level.
+
+To regenerate the map after code changes (no API key needed):
+
+```bash
+graphify extract . --code-only
+graphify cluster-only .
+```
+
+---
+
 ## 🧪 Testing
 
 No automated test suite is currently included. See the [roadmap](ROADMAP.md) for planned testing work.
